@@ -6,7 +6,6 @@
 }
 
 , stdenv
-, system
 , lib
 , fetchurl
 , buildFHSEnv
@@ -29,7 +28,7 @@ let
 
   toolSpecToDerivation = toolSpec:
     let
-      targetPlatform = systemToToolPlatformString.${system};
+      targetPlatform = systemToToolPlatformString.${stdenv.hostPlatform.system};
       targetVersionSpecs = builtins.elemAt toolSpec.versions 0;
       targetVersionSpec = targetVersionSpecs.${targetPlatform} or targetVersionSpecs.any;
       platformOverrides = builtins.filter (o: lib.elem targetPlatform o.platforms) (toolSpec.platform_overrides or []);
@@ -102,7 +101,7 @@ let
       noDumpEnvVars = true;
 
       installPhase = let
-        wrapCmd = if (system == "x86_64-linux") || (system == "aarch64-linux") then
+        wrapCmd = if (stdenv.hostPlatform.system == "x86_64-linux") || (stdenv.hostPlatform.system == "aarch64-linux") then
           ''
           makeWrapper ${fhsEnv}/bin/${pname}-env "$wrapper_file" --add-flags "$file" ${lib.strings.concatStringsSep " " exportVarsWrapperArgsList}
         ''
